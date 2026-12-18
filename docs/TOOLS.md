@@ -46,6 +46,7 @@ lt   # eza --tree --level=2 --icons
 | [tmux](https://github.com/tmux/tmux) | `tmux` | Terminal multiplexer — split panes, persistent sessions |
 | [htop](https://htop.dev) | `htop` | Interactive process viewer and system monitor |
 | [Btop](https://github.com/aristocratos/btop) | `btop` | Real-time system monitor — CPU, memory, disk, network, processes |
+| [Fastfetch](https://github.com/fastfetch-cli/fastfetch) | `fastfetch` | System info tool, auto-runs at Zsh startup (Catppuccin config) |
 | [lazygit](https://github.com/jesseduffield/lazygit) | `lazygit` | Terminal UI for Git — stage, commit, branch, and diff visually |
 | [lazysql](https://github.com/jorgerojas26/lazysql) | `lazysql` | Terminal UI for SQL databases (MySQL, PostgreSQL, SQLite) |
 | [Glow](https://github.com/charmbracelet/glow) | `glow` | Render Markdown in the terminal |

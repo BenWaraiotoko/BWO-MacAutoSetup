@@ -1,0 +1,61 @@
+// Style "sections" (ref screenshot) : en-têtes iconés colorés par section,
+// clés "─ Nom ->" calées à 9 colonnes (padding manuel, keyWidth ignoré par fastfetch 2.72).
+// Couleurs pastel = palette Catppuccin du terminal :
+//   {#33} Hardware -> f9e2af jaune doux ; {#35} Software -> f5c2e7 rose doux ; {#36} Connectivity -> 94e2d5 cyan doux.
+// NB : {capacity} (battery) contient déjà le signe % — ne pas en ajouter.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  "logo": {
+    "type": "builtin",
+    "source": "Apple",
+    "color": { "1": "cyan" },
+    "padding": { "right": 4 }
+  },
+  "display": {
+    "separator": "-> ",
+    "brightColor": false,
+    "color": { "keys": "cyan", "title": "cyan", "separator": "cyan" },
+    "size": {
+      "binaryPrefix": "iec",
+      "maxPrefix": "MB",
+      "ndigits": 0,
+      "spaceBeforeUnit": "never"
+    }
+  },
+  "modules": [
+    { "type": "title", "format": "{user-name}@{host-name}" },
+    { "type": "custom", "key": "-------------------------------" },
+
+    { "type": "custom", "format": "{#33}\uf2db  Hardware" },
+    { "type": "host", "key": "{#33}─ Model  " },
+    { "type": "display", "key": "{#33}─ Screen " },
+    { "type": "brightness", "key": "{#33}─ Bright " },
+    { "type": "cpu", "key": "{#33}─ CPU    " },
+    { "type": "gpu", "key": "{#33}─ GPU    " },
+    { "type": "memory", "key": "{#33}─ Memory ", "format": "{used} / {total}" },
+    { "type": "disk", "key": "{#33}─ Disk   ", "folders": "/", "format": "{size-used} / {size-total} ({size-percentage}) - {filesystem}" },
+    { "type": "battery", "key": "{#33}─ Charge ", "format": "{capacity} ({cycle-count} cycles)" },
+    { "type": "camera", "key": "{#33}─ Camera ", "format": "{name} ({width}x{height})" },
+    { "type": "sound", "key": "{#33}─ Sound  ", "format": "{name} ({volume-percentage})" },
+
+    { "type": "break" },
+    { "type": "custom", "format": "{#35}\uf179  Software" },
+    { "type": "os", "key": "{#35}─ OS Ver ", "format": "{name} {version} ({arch})" },
+    { "type": "uptime", "key": "{#35}─ Uptime " },
+    { "type": "shell", "key": "{#35}─ Shell  " },
+    { "type": "processes", "key": "{#35}─ Tasks  ", "format": "{result} processes, {threads} threads" },
+    { "type": "command", "key": "{#35}─ Apps   ", "text": "ls /Applications | grep -c '\\.app$'", "format": "{} apps" },
+
+    { "type": "break" },
+    { "type": "custom", "format": "{#36}\uf1eb  Connectivity" },
+    { "type": "publicip", "key": "{#36}─ Pub IP " },
+    { "type": "localip", "key": "{#36}─ Loc IP ", "format": "{ipv4} ({ifname})" },
+    { "type": "dns", "key": "{#36}─ DNS    " },
+    { "type": "wifi", "key": "{#36}─ Wi-Fi  " },
+    { "type": "bluetooth", "key": "{#36}─ BT Dev " },
+    { "type": "bluetoothradio", "key": "{#36}─ BT Ver ", "format": "{version} ({vendor})" },
+
+    { "type": "break" },
+    { "type": "colors", "block": { "range": [1, 8] } }
+  ]
+}

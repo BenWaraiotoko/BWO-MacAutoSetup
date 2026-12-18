@@ -1,3 +1,9 @@
+# Fastfetch à l'ouverture d'un terminal interactif — AVANT le bloc instant-prompt
+# p10k : console I/O sous le bloc instant-prompt déclenche le warning p10k.
+if [[ $- == *i* ]] && command -v fastfetch &>/dev/null; then
+  fastfetch
+fi
+
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
@@ -124,11 +130,13 @@ source $ZSH/oh-my-zsh.sh
 
 # User configuration
 
-# Add Homebrew Python to PATH (priority)
-export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+# Homebrew (works on Apple Silicon and Intel)
+if command -v brew >/dev/null 2>&1; then
+  eval "$(brew shellenv)"
+fi
 
-# Add Python user bin directory to PATH
-export PATH="$PATH:$HOME/Library/Python/3.9/bin"
+# User-local binaries (pipx, uv, pi)
+export PATH="$HOME/.local/bin:$PATH"
 
 # export MANPATH="/usr/local/man:$MANPATH"
 
@@ -192,8 +200,7 @@ fi
 # Node.js optimization for large projects
 export NODE_OPTIONS="--max-old-space-size=8192"
 
-# Path for local node_modules binaries
-export PATH="./node_modules/.bin:$PATH"
+# Prefer `npx` or direnv for project binaries; a relative PATH entry depends on cwd
 
 # Antigravity (if installed)
 if [[ -d "$HOME/.antigravity/antigravity/bin" ]]; then

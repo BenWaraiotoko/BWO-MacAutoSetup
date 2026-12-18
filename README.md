@@ -142,6 +142,8 @@ BWO-MacAutoSetup/
 │   ├── nvim/                   # LazyVim
 │   ├── vim/                    # Minimal Vim for learning
 │   ├── ghostty/                # Ghostty terminal
+│   ├── fastfetch/              # Fastfetch system info, auto-runs in interactive Zsh
+│   ├── git/                    # Git identity, Stow-managed .gitconfig
 │   ├── zed/                    # Zed editor
 │   ├── sublime-text/           # Sublime Text preferences
 │   ├── obsidian/               # Obsidian vault config (copied, not managed by Stow)

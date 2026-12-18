@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bash syntax
+        run: bash -n bootstrap.sh bootstrap-nogit.sh scripts/*.sh
+
+      - name: ShellCheck
+        run: |
+          brew install shellcheck
+          shellcheck -S warning bootstrap.sh bootstrap-nogit.sh scripts/*.sh
+
+      - name: Brewfile parses
+        run: |
+          brew bundle list --file=./Brewfile --brews >/dev/null
+          brew bundle list --file=./Brewfile --casks >/dev/null
+          brew bundle list --file=./Brewfile --mas >/dev/null
+
+      - name: Markdown links resolve
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          bad = []
+          for md in pathlib.Path(".").rglob("*.md"):
+              if ".git" in md.parts:
+                  continue
+              for link in re.findall(r"\]\(([^)#]+)", md.read_text(encoding="utf-8", errors="ignore")):
+                  if link.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  target = (md.parent / link).resolve()
+                  if not target.exists():
+                      bad.append(f"{md}: {link}")
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          print("all relative links resolve")
+          PY

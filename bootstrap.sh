@@ -31,12 +31,31 @@ fi
 if ! command -v brew &>/dev/null; then
   echo "Installing Homebrew..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
   log_success "Homebrew installed"
 fi
 
+# Resolve the Homebrew prefix for both Apple Silicon (/opt/homebrew) and Intel (/usr/local)
+BREW_BIN="$(command -v brew || true)"
+if [[ -z "$BREW_BIN" ]]; then
+  for candidate in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x "$candidate" ]]; then
+      BREW_BIN="$candidate"
+      break
+    fi
+  done
+fi
+if [[ -z "$BREW_BIN" ]]; then
+  log_error "Homebrew not found after installation"
+  exit 1
+fi
+
+# Persist shellenv once, without duplicating the line on re-runs
+if ! grep -qF "$BREW_BIN shellenv" "$HOME/.zprofile" 2>/dev/null; then
+  printf 'eval "$(%s shellenv)"\n' "$BREW_BIN" >> "$HOME/.zprofile"
+fi
+
 # Always ensure Homebrew is in PATH for this session
-eval "$(/opt/homebrew/bin/brew shellenv)"
+eval "$("$BREW_BIN" shellenv)"
 
 # Update Homebrew before installing packages
 echo "Updating Homebrew..."
@@ -58,6 +77,22 @@ if [[ -f ./Brewfile ]]; then
 else
   log_error "Brewfile not found in current directory"
   exit 1
+fi
+
+# Install Pi coding agent (https://pi.dev) - no Homebrew formula
+if command -v pi &>/dev/null; then
+  log_success "Pi coding agent already installed"
+elif command -v npm &>/dev/null; then
+  echo "Installing Pi coding agent..."
+  if npm install -g @earendil-works/pi-coding-agent; then
+    log_success "Pi coding agent installed"
+  else
+    log_warning "Failed to install Pi coding agent"
+    log_info "Install manually: curl -fsSL https://pi.dev/install.sh | sh"
+  fi
+else
+  log_warning "npm not available - skipping Pi coding agent"
+  log_info "After Node is installed, run: npm install -g @earendil-works/pi-coding-agent"
 fi
 
 # Install Oh My Zsh if not already installed
@@ -112,23 +147,65 @@ fi
 # Use GNU Stow to symlink dotfiles
 echo "Setting up dotfiles with GNU Stow..."
 if command -v stow &>/dev/null; then
-  # Remove existing configs that would conflict with stow
-  # (stow needs to manage these files, not replace existing ones)
-  rm -f "$HOME/.zshrc" 2>/dev/null || true
-  rm -f "$HOME/.vimrc" 2>/dev/null || true
-  rm -rf "$HOME/.config/nvim" 2>/dev/null || true
-  rm -rf "$HOME/.config/ghostty" 2>/dev/null || true
-  rm -rf "$HOME/.claude" 2>/dev/null || true
-  rm -rf "$HOME/Library/Application Support/Sublime Text/Packages/User" 2>/dev/null || true
-  rm -rf "$HOME/.config/zed" 2>/dev/null || true
+  # Back up existing configs instead of deleting them (stow needs the paths free)
+  BACKUP_DIR="$HOME/.macsetup-backup-$(date +%Y%m%d-%H%M%S)"
+  backup_existing() {
+    local path="$1" rel
+    rel="${path#$HOME/}"
+    if [[ -L "$path" ]]; then
+      rm -f "$path"
+    elif [[ -e "$path" ]]; then
+      mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+      mv "$path" "$BACKUP_DIR/$rel"
+      log_info "Backed up $path"
+    fi
+  }
+  backup_existing "$HOME/.zshrc"
+  backup_existing "$HOME/.vimrc"
+  backup_existing "$HOME/.gitconfig"
+  backup_existing "$HOME/.config/nvim"
+  backup_existing "$HOME/.config/ghostty"
+  backup_existing "$HOME/Library/Application Support/Sublime Text/Packages/User"
+  backup_existing "$HOME/.config/zed"
+  backup_existing "$HOME/.config/fastfetch"
 
-  stow --target="$HOME" --dir=./dotfiles zsh vim nvim ghostty superclaude sublime-text zed
+  # Claude Code writes auth, config, and skills into ~/.claude. Keep it a real
+  # directory and only move the SuperClaude files that stow would conflict with.
+  mkdir -p "$HOME/.claude"
+  for entry in ./dotfiles/superclaude/.claude/* ./dotfiles/superclaude/.claude/.[!.]*; do
+    [[ -e "$entry" ]] || continue
+    rel="${entry#./dotfiles/superclaude/.claude/}"
+    backup_existing "$HOME/.claude/$rel"
+  done
+
+  stow --target="$HOME" --dir=./dotfiles zsh vim nvim ghostty superclaude sublime-text zed git fastfetch
+
+  if [[ -d "$BACKUP_DIR" ]]; then
+    log_success "Existing configs backed up to $BACKUP_DIR"
+  fi
+
+  # Link the private agent-skills library (Hermes, Claude Code, Pi)
+  SKILLS_REPO="${SKILLS_REPO:-$HOME/Projects/BWO-AgentSkills}"
+  if [[ -x "$SKILLS_REPO/scripts/install.sh" ]]; then
+    echo "Linking agent skills..."
+    "$SKILLS_REPO/scripts/install.sh" || log_warning "Agent skills install reported errors"
+  elif command -v gh &>/dev/null && gh auth status &>/dev/null; then
+    echo "Cloning private agent-skills library..."
+    if gh repo clone BenWaraiotoko/BWO-AgentSkills "$SKILLS_REPO"; then
+      "$SKILLS_REPO/scripts/install.sh" || log_warning "Agent skills install reported errors"
+    else
+      log_warning "Could not clone agent-skills library"
+    fi
+  else
+    log_info "Agent skills library not found at $SKILLS_REPO"
+    log_info "After 'gh auth login': gh repo clone BenWaraiotoko/BWO-AgentSkills \"$SKILLS_REPO\""
+  fi
 
   # Obsidian config lives inside the vault, not HOME — copy instead of stow
   OBSIDIAN_VAULT="$HOME/Documents/bwo-second-brain"
   if [[ -d "$OBSIDIAN_VAULT" ]]; then
     echo "Restoring Obsidian vault config..."
-    cp -r ./dotfiles/obsidian/.obsidian "$OBSIDIAN_VAULT/"
+    cp -R ./dotfiles/obsidian/.obsidian "$OBSIDIAN_VAULT/"
     log_success "Obsidian config restored (open Obsidian to install community plugins)"
   else
     log_warning "Obsidian vault not found at $OBSIDIAN_VAULT — skipping config restore"
@@ -199,6 +276,11 @@ echo "   - 30 slash commands available (type '/sc:' in Claude Code)"
 echo "   - Run 'superclaude --help' for CLI commands"
 echo "   - Optional MCP servers: 'superclaude mcp --list'"
 echo ""
+
+# Final health check (informational; does not block setup)
+if [[ -x ./scripts/doctor.sh ]]; then
+  ./scripts/doctor.sh || log_warning "Doctor reported issues (see above)"
+fi
 
 # Optionally restart the shell
 exec zsh -l

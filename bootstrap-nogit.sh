@@ -29,14 +29,29 @@ fi
 if ! command -v brew &> /dev/null; then
   echo "🍺 Installing Homebrew..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
   echo "✅ Homebrew installed"
 else
   echo "✅ Homebrew already installed"
 fi
 
-# Always ensure Homebrew is in PATH for this session
-eval "$(/opt/homebrew/bin/brew shellenv)"
+# Resolve Homebrew on both Apple Silicon (/opt/homebrew) and Intel (/usr/local)
+BREW_BIN="$(command -v brew || true)"
+if [[ -z "$BREW_BIN" ]]; then
+  for candidate in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x "$candidate" ]]; then
+      BREW_BIN="$candidate"
+      break
+    fi
+  done
+fi
+if [[ -z "$BREW_BIN" ]]; then
+  echo "❌ Homebrew not found" >&2
+  exit 1
+fi
+if ! grep -qF "$BREW_BIN shellenv" "$HOME/.zprofile" 2>/dev/null; then
+  printf 'eval "$(%s shellenv)"\n' "$BREW_BIN" >> "$HOME/.zprofile"
+fi
+eval "$("$BREW_BIN" shellenv)"
 
 # Step 3: Clone the repo if it hasn't been cloned yet
 if [ ! -d "$CLONE_DIR" ]; then

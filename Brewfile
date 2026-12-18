@@ -5,6 +5,7 @@ brew "mas"                # Mac App Store CLI for automated app installation
 brew "git"
 brew "gh"                 # GitHub CLI
 brew "git-delta"          # Syntax-highlighting pager for git diff
+brew "git-lfs"            # Large file storage (filters used by the managed .gitconfig)
 brew "fzf"
 brew "ripgrep"
 brew "fd"                 # Fast alternative to find
@@ -27,6 +28,7 @@ brew "neovim"
 brew "tmux"
 brew "htop"
 brew "btop"               # System resource monitor (CPU, RAM, disk, network)
+brew "fastfetch"          # System info display, runs at terminal startup
 brew "lazygit"
 brew "lazysql"            # Terminal SQL client
 brew "glow"               # Markdown renderer for terminal
