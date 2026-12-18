@@ -208,6 +208,7 @@ lt   # eza --tree --level=2 --icons
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | Monospace font for code |
 | [JetBrains Mono Nerd Font](https://www.nerdfonts.com) | JetBrains Mono patched with icons for terminal and editors |
 | [Meslo LG Nerd Font](https://www.nerdfonts.com) | Font recommended by Powerlevel10k |
+| [Molengo](https://fonts.google.com/specimen/Molengo) | Sans-serif Google font |
 
 ---
 

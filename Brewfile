@@ -102,7 +102,8 @@ cask "drawio"
 cask "discord"
 cask "spotify"
 cask "vlc"
-cask "localsend"        # Open-source cross-platform AirDrop alternative
+cask "localsend"              # Open-source AirDrop alternative
+cask "zen"                    # Gecko-based web browser (Firefox fork)
 cask "proton-mail"
 
 # Storage & Sync
@@ -115,7 +116,7 @@ cask "autodesk-fusion"    # 3D CAD / parametric modeling
 
 # System Utilities
 cask "appcleaner"
-cask "balenaetcher"       # Flash OS images to SD cards & USB drives
+cask "etcher"             # Flash OS images to SD cards & USB drives (ex balenaetcher)
 cask "taphouse"           # Native GUI for Homebrew
 cask "vorssaint"          # Menu bar toolkit: keep-awake, system monitor, volume mixer
 
@@ -124,6 +125,7 @@ cask "font-fira-code"                # Used by Zed (dotfiles/zed)
 cask "font-jetbrains-mono"
 cask "font-jetbrains-mono-nerd-font"
 cask "font-meslo-lg-nerd-font"       # Recommended by Powerlevel10k
+cask "font-molengo"
 
 # Mac App Store Apps
 # Note: You must be signed into the App Store for mas to work
