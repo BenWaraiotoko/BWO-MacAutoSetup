@@ -166,6 +166,7 @@ lt   # eza --tree --level=2 --icons
 | [Discord](https://discord.com) | Chat and voice platform |
 | [Spotify](https://www.spotify.com) | Music streaming |
 | [VLC](https://www.videolan.org/vlc/) | Multimedia player |
+| [LocalSend](https://localsend.app) | Open-source cross-platform AirDrop alternative |
 | [Proton Mail](https://proton.me/mail) | Encrypted email client |
 
 ---

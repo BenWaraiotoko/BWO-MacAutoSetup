@@ -102,6 +102,7 @@ cask "drawio"
 cask "discord"
 cask "spotify"
 cask "vlc"
+cask "localsend"        # Open-source cross-platform AirDrop alternative
 cask "proton-mail"
 
 # Storage & Sync
