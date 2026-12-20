@@ -108,6 +108,7 @@ lt   # eza --tree --level=2 --icons
 | [OpenCode](https://opencode.ai) | `opencode` | AI coding agent for the terminal (via the `anomalyco/tap` tap) |
 | [Claude](https://claude.ai) | App | Anthropic's AI assistant desktop app |
 | [Claude Code](https://claude.ai/code) | `claude` | AI coding agent in the terminal |
+| [Hermes Agent](https://hermes-agent.nousresearch.com/) | App | Self-improving AI agent desktop app from Nous Research |
 | [Ollama](https://ollama.com) | App | Run local LLMs (Llama, Mistral, Gemma, etc.) |
 | [FluidVoice](https://formulae.brew.sh/cask/fluidvoice) | App | Offline voice-to-text dictation with AI enhancement |
 | SuperClaude | `superclaude` | Framework for Claude Code — installed by `bootstrap.sh` via `pipx`, not by the Brewfile |

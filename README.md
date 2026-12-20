@@ -74,7 +74,7 @@ Here's the menu. The detailed list, with a link and a description for every tool
 | | |
 |---|---|
 | ⌨️ **Terminal & editors** | Ghostty, Zed, Visual Studio Code, Sublime Text |
-| 🤖 **AI** | Claude, Claude Code, Ollama, FluidVoice |
+| 🤖 **AI** | Claude, Claude Code, Hermes Agent, Ollama, FluidVoice |
 | 🧪 **Dev** | OrbStack (way lighter than Docker Desktop), Postman, Termius, Royal TSX |
 | ⚡ **Productivity** | Raycast, Rectangle, Notion, Obsidian, NetNewsWire, draw.io |
 | 🔐 **Security** | 1Password (and its CLI), Proton VPN |

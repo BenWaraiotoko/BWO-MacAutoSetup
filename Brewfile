@@ -70,6 +70,7 @@ brew "rtk"                # CLI proxy to minimize LLM token consumption
 brew "anomalyco/tap/opencode", trusted: true # AI coding agent for the terminal
 cask "claude"
 cask "claude-code"
+cask "hermes-desktop"     # Hermes Agent desktop app, self-improving AI agent (Nous Research)
 cask "ollama-app"         # Run large language models locally
 cask "fluidvoice"         # Offline voice-to-text dictation
 
